@@ -25,6 +25,7 @@ Instant Everything-powered search inside Explorer: the native search box is repl
 
 *Demo from This PC: virtual folders have no filesystem path, so the search is global. From a real folder, the default scope is that folder and its subfolders.*
 
+> [!CAUTION]
 > **⚠️ EXPERIMENTAL PROTOTYPE - NOT A FINISHED PRODUCT.**
 > This repository is a test lab kept for experiments, probes and comparison
 > with the successor above. The mod manipulates Explorer's XAML visual tree through
