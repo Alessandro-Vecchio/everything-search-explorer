@@ -7,6 +7,7 @@
 
 Ricerca istantanea con Everything dentro Explorer: la casella nativa viene sostituita in XAML e i risultati appaiono come una vera cartella.
 
+> [!WARNING]
 > **Successore:** gli esperimenti in questo repository hanno portato a
 > [Everything in File Explorer](https://windhawk.net/mods/everything-in-explorer)
 > di gilnett, pubblicata nel catalogo mod di Windhawk
@@ -25,6 +26,7 @@ Ricerca istantanea con Everything dentro Explorer: la casella nativa viene sosti
 
 *Demo da Questo PC: le cartelle virtuali non hanno un percorso filesystem, quindi la ricerca è globale. Da una cartella reale, lo scope predefinito è quella cartella e le sue sottocartelle.*
 
+> [!CAUTION]
 > **⚠️ PROTOTIPO SPERIMENTALE - NON È UNA VERSIONE FINITA.**
 > Questo repository è un laboratorio di test conservato per esperimenti,
 > probe e confronti con il successore qui sopra. La mod manipola il visual
