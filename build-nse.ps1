@@ -2,10 +2,11 @@
     Builds EverythingSearchNse.dll into dist\bin.
 
     Prerequisites:
-      - Visual Studio Build Tools 2022 with "Desktop development with C++"
-        (winget install Microsoft.VisualStudio.2022.BuildTools)
-      - CMake (MSI or winget package); the build uses the Visual Studio 2022
-        generator already included in the Build Tools.
+      - Visual Studio Build Tools 2022 or newer with "Desktop development
+        with C++" (for example winget install
+        Microsoft.VisualStudio.2022.BuildTools)
+      - CMake (MSI or winget package); the build uses the CMake generator
+        matching the installed Visual Studio version.
 
     The Everything SDK is not needed: the extension talks to Everything over
     IPC (WM_COPYDATA), so it neither links nor loads anything from voidtools.
@@ -34,6 +35,21 @@ $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.
 if (-not $vs) { throw "MSVC toolset not found in the Visual Studio installation at: $vs" }
 
 $devcmd = Join-Path $vs 'Common7\Tools\VsDevCmd.bat'
+
+# Pick the CMake generator for the installed VS version instead of pinning
+# one release, so newer Visual Studio installs work without changes here.
+$vsVersionText = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationVersion |
+    Select-Object -First 1
+$vsMajor = 0
+if ($vsVersionText -match '^(\d+)\.') { $vsMajor = [int]$Matches[1] }
+$generator = switch ($vsMajor) {
+    17 { 'Visual Studio 17 2022' }
+    18 { 'Visual Studio 18 2026' }
+    default { $null }
+}
+if (-not $generator) {
+    throw "Unsupported Visual Studio version '$vsVersionText'. Install Visual Studio 2022 or 2026 with the C++ workload."
+}
 
 function Find-Tool {
     param(
@@ -85,12 +101,12 @@ $cmakeCommon = @(
 $cmake = Find-Tool -Name 'cmake.exe' -Override $CMakePath -CommonPaths $cmakeCommon -VsWherePattern '**\cmake.exe'
 
 Write-Host "Using cmake: $cmake"
-Write-Host 'Generator: Visual Studio 17 2022 (x64)'
+Write-Host "Generator: $generator (x64)"
 
 $buildDir = Join-Path $root 'build'
 $traceFlag = if ($Trace) { '-DESX_TRACE=ON' } else { '-DESX_TRACE=OFF' }
 $args = @(
-    "-S `"$root`" -B `"$buildDir`" -G `"Visual Studio 17 2022`" -A x64 $traceFlag",
+    "-S `"$root`" -B `"$buildDir`" -G `"$generator`" -A x64 $traceFlag",
     "--build `"$buildDir`" --config $Configuration"
 )
 

@@ -305,7 +305,7 @@ function Invoke-Checks {
     $checks += [pscustomobject]@{
         Name = 'Visual Studio Build Tools (C++)'
         Current = if ($vsVersion) { $vsVersion.ToString() } else { 'not found' }
-        Minimum = '17.0 (2022)'
+        Minimum = '17.0 (2022 or newer)'
         OK = ($vsVersion -and $vsVersion.Major -ge 17)
         Fix = @{ Kind = 'winget'; Id = 'Microsoft.VisualStudio.2022.BuildTools'; Args = @('--override', '"--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"') }
         Manual = ''

@@ -11,8 +11,8 @@ permissions:
 
 jobs:
   verify:
-    # VS 2022 toolset, matching the documented build environment. windows-latest
-    # now ships VS 2026, where the "Visual Studio 17 2022" CMake generator is missing.
+    # VS 2022 toolset exercised here; build-nse.ps1 also supports the VS 2026
+    # generator where that is the installed version.
     runs-on: windows-2022
     steps:
       - name: Checkout
