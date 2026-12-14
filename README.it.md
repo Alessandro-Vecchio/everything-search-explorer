@@ -1,20 +1,34 @@
 # Everything Search Explorer
 
 [![CI](https://github.com/Alessandro-Vecchio/everything-search-explorer/actions/workflows/ci.yml/badge.svg)](https://github.com/Alessandro-Vecchio/everything-search-explorer/actions/workflows/ci.yml)
-![Stato: lavoro in corso](https://img.shields.io/badge/status-work%20in%20progress-orange)
+![Stato: laboratorio sperimentale](https://img.shields.io/badge/status-experimental%20lab-orange)
 ![Piattaforma: Windows 11 x64](https://img.shields.io/badge/Windows-11%20x64-blue)
 [![Licenza: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Ricerca istantanea con Everything dentro Explorer: la casella nativa viene sostituita in XAML e i risultati appaiono come una vera cartella.
 
+> **Successore:** gli esperimenti in questo repository hanno portato a
+> [Everything in File Explorer](https://windhawk.net/mods/everything-in-explorer)
+> di gilnett, pubblicata nel catalogo mod di Windhawk
+> ([sorgente](https://github.com/ramensoftware/windhawk-mods/blob/main/mods/everything-in-explorer.wh.cpp)).
+> Se vuoi solo la mod finita, installa quella. Questo repository resta un
+> laboratorio di test: i suoi script continuano a compilare e installare
+> questo prototipo (mod + NSE) per esperimenti e confronti, senza alcuna
+> garanzia di manutenzione.
+>
+> **Non attivare entrambe le mod.** Condividono lo stesso CLSID della shell
+> folder (`{7B39C2A2-3E1F-4E4C-9E58-2D9A7B1C4F60}`) e la stessa cartella
+> request `%LOCALAPPDATA%\EverythingSearchExplorer`. Disattiva o disinstalla
+> una delle due prima di installare l'altra.
+
 ![Demo di Everything Search Explorer](docs/assets/search-demo.gif)
 
 *Demo da Questo PC: le cartelle virtuali non hanno un percorso filesystem, quindi la ricerca è globale. Da una cartella reale, lo scope predefinito è quella cartella e le sue sottocartelle.*
 
-> **⚠️ PROGETTO IN CORSO - NON È UNA VERSIONE FINITA.**
-> Questo repository è uno stato di cantiere pubblicato per tenere traccia delle
-> prove e raccogliere feedback. La mod manipola il visual tree XAML di
-> `explorer.exe` tramite **XAML Diagnostics**, un'API non supportata: un
+> **⚠️ PROTOTIPO SPERIMENTALE - NON È UNA VERSIONE FINITA.**
+> Questo repository è un laboratorio di test conservato per esperimenti,
+> probe e confronti con il successore qui sopra. La mod manipola il visual
+> tree XAML di `explorer.exe` tramite **XAML Diagnostics**, un'API non supportata: un
 > aggiornamento di Windows può romperla in qualsiasi momento. Nessuna garanzia,
 > nessun supporto, nessun auto-update. Usalo a tuo rischio, preferibilmente in una
 > macchina di prova.
@@ -70,6 +84,12 @@ La mod mantiene uno stato separato per scheda: testo della casella, caret e
 risultati di una scheda non vengono adottati da un'altra.
 
 ## Setup
+
+Gli script di questa sezione installano il prototipo **da questo repository**
+(mod Windhawk locale + DLL NSE compilata separatamente), non la mod da
+catalogo linkata sopra. Prima di eseguirli, disattiva o disinstalla la mod
+ufficiale Everything in File Explorer: entrambe usano lo stesso CLSID della
+shell folder e la stessa cartella request (vedi l'avviso sopra).
 
 Prepara la macchina con lo script di setup da un prompt di PowerShell 7:
 
@@ -155,7 +175,8 @@ riavvia Explorer e controlla che un'altra mod non stia usando XAML Diagnostics.
 
 **Serve aiuto?** Esegui `.\tools\diagnose.ps1`, oscura i percorsi privati e allega
 l'output a un'issue. I problemi noti sono in
-[docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md).
+[docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md). Per i problemi con la mod da
+catalogo, segnalali invece a monte (Windhawk / windhawk-mods), non qui.
 
 **La cartella risultati è vuota.** Verifica che Everything sia in esecuzione
 senza elevazione, poi ricompila e reinstalla la NSE:
@@ -167,7 +188,7 @@ senza elevazione, poi ricompila e reinstalla la NSE:
 
 ## Limiti noti / problemi aperti
 
-Questa è la parte importante: il progetto **non è pronto**.
+Questa è la parte importante: questo prototipo **non è pronto**.
 
 - **Cartella corrente non è ancora affidabile**: se la seconda ricerca parte
   dentro la vista risultati, la cartella di origine può andare persa e il

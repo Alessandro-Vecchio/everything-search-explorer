@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Official mod (Windhawk catalog)
+    url: https://windhawk.net/mods/everything-in-explorer
+    about: Problems with the published mod by gilnett belong upstream, not in this lab repo.
   - name: Troubleshooting
     url: https://github.com/Alessandro-Vecchio/everything-search-explorer#troubleshooting
     about: Check the quick fixes before opening an issue.

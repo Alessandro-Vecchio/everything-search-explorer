@@ -1,19 +1,32 @@
 # Everything Search Explorer
 
 [![CI](https://github.com/Alessandro-Vecchio/everything-search-explorer/actions/workflows/ci.yml/badge.svg)](https://github.com/Alessandro-Vecchio/everything-search-explorer/actions/workflows/ci.yml)
-![Status: work in progress](https://img.shields.io/badge/status-work%20in%20progress-orange)
+![Status: experimental lab](https://img.shields.io/badge/status-experimental%20lab-orange)
 ![Platform: Windows 11 x64](https://img.shields.io/badge/Windows-11%20x64-blue)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Instant Everything-powered search inside Explorer: the native search box is replaced in XAML and results appear as a real folder.
 
+> **Successor:** the experiments in this repository led to
+> [Everything in File Explorer](https://windhawk.net/mods/everything-in-explorer)
+> by gilnett, published in the Windhawk mods catalog
+> ([source](https://github.com/ramensoftware/windhawk-mods/blob/main/mods/everything-in-explorer.wh.cpp)).
+> If you just want the finished mod, install that instead. This repository
+> remains a test lab: its scripts still build and install this prototype
+> (mod + NSE) for experiments and comparison, with no maintenance guarantee.
+>
+> **Do not enable both mods.** They share the same shell-folder CLSID
+> (`{7B39C2A2-3E1F-4E4C-9E58-2D9A7B1C4F60}`) and the same
+> `%LOCALAPPDATA%\EverythingSearchExplorer` request folder. Disable or
+> uninstall one before installing the other.
+
 ![Everything Search Explorer demo](docs/assets/search-demo.gif)
 
 *Demo from This PC: virtual folders have no filesystem path, so the search is global. From a real folder, the default scope is that folder and its subfolders.*
 
-> **⚠️ WORK IN PROGRESS - NOT A FINISHED PRODUCT.**
-> This repository is a construction site published to keep track of experiments
-> and collect feedback. The mod manipulates Explorer's XAML visual tree through
+> **⚠️ EXPERIMENTAL PROTOTYPE - NOT A FINISHED PRODUCT.**
+> This repository is a test lab kept for experiments, probes and comparison
+> with the successor above. The mod manipulates Explorer's XAML visual tree through
 > **XAML Diagnostics**, an unsupported API: a Windows update can break it at any
 > time. No warranty, no support, no auto-update. Use it at your own risk,
 > preferably on a test machine.
@@ -68,6 +81,12 @@ The mod keeps separate state per tab: box text, caret and results of one tab are
 not adopted by another.
 
 ## Setup
+
+The scripts in this section install the prototype **from this repository**
+(local Windhawk mod + separately built NSE DLL), not the catalog mod linked
+at the top. Before running them, disable or uninstall the official
+Everything in File Explorer mod: both use the same shell-folder CLSID and
+request folder (see the warning above).
 
 Prepare the machine with the setup script from a PowerShell 7 prompt:
 
@@ -153,7 +172,8 @@ and check that another mod is not using XAML Diagnostics.
 
 **Need help?** Run `.\tools\diagnose.ps1`, redact private paths, and attach the
 output to an issue. Known problems are listed in
-[docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md).
+[docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md). For problems with the catalog
+mod instead, report them upstream (Windhawk / windhawk-mods), not here.
 
 **The results folder is empty.** Check that Everything is running non-elevated,
 then rebuild and reinstall the NSE:
@@ -165,7 +185,7 @@ then rebuild and reinstall the NSE:
 
 ## Known limitations / open issues
 
-This is the important part: the project **is not ready**.
+This is the important part: this prototype **is not ready**.
 
 - **`Current folder` is not yet reliable**: if the second search starts inside
   the results view, the origin folder can be lost and the modifier becomes

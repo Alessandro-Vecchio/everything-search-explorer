@@ -9,8 +9,9 @@ component.
 - **Do not use in production environments** or on machines with sensitive data
   without first testing uninstall and recovery (`uninstall-mod.ps1`,
   `uninstall-nse.ps1`).
-- **Reports**: open an issue with your Windows version, Everything version,
-  mod/DLL version and reproduction steps. Do not include logs containing
+- **Reports** (for this prototype): open an issue with your Windows version,
+  Everything version, mod/DLL version and reproduction steps. Problems with
+  the published catalog mod belong upstream. Do not include logs containing
   private paths or file names: the mod log goes to
   `%TEMP%\everything-search-explorer.log`.
 - The most serious known weaknesses are the use of XAML Diagnostics (an

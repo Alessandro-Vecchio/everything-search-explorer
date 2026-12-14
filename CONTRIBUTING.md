@@ -1,7 +1,10 @@
 # Contributing
 
-This project is a **construction site**: contributions are welcome, but the
-goal is to track experiments, not to deliver a finished product.
+This repository is a **test lab**: contributions are welcome, but the goal is
+to track experiments, not to deliver a finished product. The finished successor
+is [Everything in File Explorer](https://windhawk.net/mods/everything-in-explorer)
+by gilnett in the Windhawk mods catalog; please report problems with that mod
+upstream instead of opening issues here.
 
 Before opening a PR:
 
