@@ -7,11 +7,13 @@ Compact guidance for work in this repository. The README is the user-facing sour
 - Windows 11 x64 only. Five scripts declare `#requires -Version 7.0` (`install-mod.ps1`, `uninstall-mod.ps1`, `mod/regenerate-winrt.ps1`, `tests/live-search-test.ps1`, `tools/diagnose.ps1`); the others also run on Windows PowerShell 5.1. Use PowerShell 7+ for consistency.
 - Explorer must use `SeparateProcess=1` (XAML Diagnostics only works in `/factory` processes). Everything must run **non-elevated** or `WM_COPYDATA` IPC fails.
 - The C++/WinRT headers in `mod/generated/` are **not committed** (gitignored). `mod/build-mod.ps1` regenerates them automatically when `winrt/base.h` is missing; force with `.\mod\regenerate-winrt.ps1 -Force`. Regeneration needs the Windows SDK and WinUI/WebView2/SDK.NET.Ref WinMDs in the NuGet cache (see README for the bootstrap commands).
-- `mod/build-mod.ps1` discovers `vcvars64.bat` and the newest Windhawk `windhawk.lib`; `build-nse.ps1` discovers MSVC via `vswhere` and CMake (PATH, common folders, winget, or `-CMakePath`) and builds with the Visual Studio 2022 generator. Do not hardcode engine/VS versions.
+- `mod/build-mod.ps1` discovers `vcvars64.bat` and the newest Windhawk `windhawk.lib`; `build-nse.ps1` discovers MSVC via `vswhere` and CMake (PATH, common folders, winget, or `-CMakePath`) and builds with the CMake generator matching the installed VS version (17 2022 / 18 2026). Do not hardcode engine/VS versions.
 
 ## Commands worth knowing
 
 ```powershell
+.\setup.ps1                                                      # prerequisite checks + consent-based installs (winget, registry, NuGet WinMD bootstrap)
+.\setup.ps1 -CheckOnly -NoPause                                  # read-only report; exit 0 = all prerequisites satisfied, 1 otherwise
 .\build-nse.ps1                                                  # NSE build (MSVC/CMake) -> dist\bin
 .\install-nse.ps1                                                # register HKCU CLSID + copy DLL, restart Explorer
 .\mod\build-mod.ps1                                              # mod build (auto-regenerates WinRT headers)

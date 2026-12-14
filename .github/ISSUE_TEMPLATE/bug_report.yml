@@ -5,7 +5,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for testing this work-in-progress project.
+        Thanks for testing this experimental prototype. If your problem is with
+        the published [Everything in File Explorer](https://windhawk.net/mods/everything-in-explorer)
+        mod, please report it upstream instead of here.
 
         Please redact private paths, file names and query text before posting.
         Check [known limitations](https://github.com/Alessandro-Vecchio/everything-search-explorer/blob/main/docs/KNOWN-ISSUES.md) first.

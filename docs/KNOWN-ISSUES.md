@@ -52,13 +52,16 @@ deterministically.
 
 ---
 
-## ES-04 - Window/tab title stays `Everything Search` - PARKED
+## ES-04 - Window/tab title stays `Everything Search` - RESOLVED (PR #1)
 
-**Symptom.** Title remains `Everything Search` instead of
+**Symptom.** Title remained `Everything Search` instead of
 `<query> - Search Results in ...`.
 
-**Hypothesis.** Explorer does not call `GetDisplayNameOf` on the NSE root, so
-there is no hook to supply a dynamic title.
+**Resolution.** The mod updates the CLSID display name in the registry per
+search (`UpdateNseDisplayName` in `mod/everything-search-explorer.wh.cpp`,
+using `@shell32.dll,-34132`), and the NSE root display name is dynamic:
+`DisplayNameLocked()` (`nse/folder.cpp`) returns
+`<query> - Search results in <folder>` for the root PIDL.
 
 ---
 

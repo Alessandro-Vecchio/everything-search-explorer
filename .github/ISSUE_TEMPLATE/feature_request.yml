@@ -5,7 +5,10 @@ body:
   - type: markdown
     attributes:
       value: |
-        This project is a work in progress. Please keep requests small and concrete.
+        This repository is an experimental test lab. Please keep requests small
+        and concrete. Feature requests for the published
+        [Everything in File Explorer](https://windhawk.net/mods/everything-in-explorer)
+        mod belong upstream, not here.
 
   - type: textarea
     id: problem

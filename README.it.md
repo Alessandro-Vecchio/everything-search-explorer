@@ -5,7 +5,8 @@
 ![Piattaforma: Windows 11 x64](https://img.shields.io/badge/Windows-11%20x64-blue)
 [![Licenza: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Ricerca istantanea con Everything dentro Explorer: la casella nativa viene sostituita in XAML e i risultati appaiono come una vera cartella.
+Ricerca istantanea con Everything dentro Explorer: la casella nativa viene
+sostituita in XAML e i risultati appaiono come una vera cartella.
 
 > [!WARNING]
 > **Successore:** gli esperimenti in questo repository hanno portato a
@@ -24,28 +25,45 @@ Ricerca istantanea con Everything dentro Explorer: la casella nativa viene sosti
 
 ![Demo di Everything Search Explorer](docs/assets/search-demo.gif)
 
-*Demo da Questo PC: le cartelle virtuali non hanno un percorso filesystem, quindi la ricerca è globale. Da una cartella reale, lo scope predefinito è quella cartella e le sue sottocartelle.*
+*Demo da Questo PC: le cartelle virtuali non hanno un percorso filesystem,
+quindi la ricerca è globale. Da una cartella reale, lo scope predefinito è
+quella cartella e le sue sottocartelle.*
 
 > [!CAUTION]
 > **⚠️ PROTOTIPO SPERIMENTALE - NON È UNA VERSIONE FINITA.**
 > Questo repository è un laboratorio di test conservato per esperimenti,
 > probe e confronti con il successore qui sopra. La mod manipola il visual
-> tree XAML di `explorer.exe` tramite **XAML Diagnostics**, un'API non supportata: un
-> aggiornamento di Windows può romperla in qualsiasi momento. Nessuna garanzia,
-> nessun supporto, nessun auto-update. Usalo a tuo rischio, preferibilmente in una
-> macchina di prova.
+> tree XAML di `explorer.exe` tramite **XAML Diagnostics**, un'API non
+> supportata: un aggiornamento di Windows può romperla in qualsiasi momento.
+> Nessuna garanzia, nessun supporto, nessun auto-update. Usalo a tuo rischio,
+> preferibilmente in una macchina di prova.
 >
-> Questo progetto **non è affiliato né supportato da voidtools**. "Everything" è
-> un marchio di voidtools; qui viene usato solo come motore di ricerca esterno.
->
-> [English](README.md)
+> Questo progetto **non è affiliato né supportato da voidtools**.
+> "Everything" è un marchio di voidtools; qui viene usato solo come motore di
+> ricerca esterno.
+
+[English](README.md)
+
+## Indice
+
+- [In sintesi](#in-sintesi)
+- [Come funziona](#come-funziona)
+- [Setup](#setup)
+- [Come si usa](#come-si-usa)
+- [Risoluzione problemi](#risoluzione-problemi)
+- [Limiti noti / problemi aperti](#limiti-noti--problemi-aperti)
+- [Struttura](#struttura)
+
+## In sintesi
 
 - UI nativa di Explorer, non una finestra di ricerca separata.
 - Velocità e modificatori di Everything, incluso lo scope per cartella sperimentale.
 - File reali nella lista risultati, con menu contestuali e drag & drop nativi.
 - Stato di ricerca indipendente per ogni scheda.
+- Un menu **Opzioni di ricerca** per scope, tipo, data, dimensioni e contenuto
+  (vedi [Come si usa](#come-si-usa)).
 
-## Componenti
+## Come funziona
 
 | Componente | Dove gira | Ruolo |
 |---|---|---|
@@ -54,8 +72,8 @@ Ricerca istantanea con Everything dentro Explorer: la casella nativa viene sosti
 | Everything | processo separato dell'utente | indice e motore di ricerca (prerequisito) |
 
 L'NSE **non linka né carica `Everything64.dll`**: parla il protocollo IPC
-documentato (`QUERY2` via `WM_COPYDATA`) da un thread dedicato con timeout, così
-un Everything lento o assente non blocca Explorer.
+documentato (`QUERY2` via `WM_COPYDATA`) da un thread dedicato con timeout,
+così un Everything lento o assente non blocca Explorer.
 
 ```mermaid
 flowchart LR
@@ -90,20 +108,23 @@ risultati di una scheda non vengono adottati da un'altra.
 Gli script di questa sezione installano il prototipo **da questo repository**
 (mod Windhawk locale + DLL NSE compilata separatamente), non la mod da
 catalogo linkata sopra. Prima di eseguirli, disattiva o disinstalla la mod
-ufficiale Everything in File Explorer: entrambe usano lo stesso CLSID della
-shell folder e la stessa cartella request (vedi l'avviso sopra).
+ufficiale Everything in File Explorer (vedi l'avviso sopra).
 
-Prepara la macchina con lo script di setup da un prompt di PowerShell 7:
+### 1. Preparare la macchina
+
+Esegui lo script di setup da un prompt di PowerShell 7:
 
 ```powershell
 .\setup.ps1
 ```
 
-Controlla Windows 11 x64, PowerShell 7, Visual Studio Build Tools 2022 con il
-workload C++, CMake, Windhawk, Everything 1.5+ in esecuzione senza elevazione e
-l'impostazione `SeparateProcess`. Se qualcosa manca o è obsoleto chiede una sola
-volta e installa ciò che può con winget: Build Tools, Windhawk, Everything e
-CMake solo se Visual Studio non lo fornisce già. .NET 8 SDK e WinMD NuGet
+Controlla Windows 11 x64, PowerShell 7, Visual Studio Build Tools 2022 o
+successiva con il workload C++, CMake, Windhawk, Everything 1.5+ in esecuzione
+senza elevazione e l'impostazione `SeparateProcess`. Se qualcosa manca o è
+obsoleto chiede una sola volta e installa ciò che può con winget: Build Tools,
+Windhawk, Everything e CMake solo se Visual Studio non lo fornisce già. Una
+versione supportata di Visual Studio già installata è accettata così com'è: la
+build della NSE sceglie il generatore CMake corrispondente. .NET 8 SDK e WinMD NuGet
 servono solo quando va rigenerata la proiezione C++/WinRT: lo script esegue in
 automatico quel bootstrap e imposta `SeparateProcess=1` per Explorer. Non compila
 né installa il progetto.
@@ -119,7 +140,7 @@ Alcuni passi restano manuali:
 - avviare Everything come utente normale (non come amministratore);
 - installare manualmente il Windows SDK se manca (di norma arriva con i Build Tools).
 
-Compila e installa:
+### 2. Compilare e installare
 
 ```powershell
 .\build-nse.ps1                 # NSE -> dist\bin\EverythingSearchNse.dll
@@ -190,21 +211,21 @@ senza elevazione, poi ricompila e reinstalla la NSE:
 
 ## Limiti noti / problemi aperti
 
-Questa è la parte importante: questo prototipo **non è pronto**.
+Questa è la parte importante: questo prototipo **non è pronto**. Il registro
+strutturato con evidenze e prossimi passi è
+[docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md); il riepilogo qui sotto lo rispecchia.
 
-- **Cartella corrente non è ancora affidabile**: se la seconda ricerca parte
-  dentro la vista risultati, la cartella di origine può andare persa e il
-  modificatore diventa `parent:""` (nessun risultato). Vedi il commento nel
-  codice in `ApplySearchOptions` / handler `KeyDown`.
-- Dopo una seconda ricerca con molti risultati, la nuova lista può comparire
-  solo al termine della ri-enumerazione completa.
+- **Le ricerche live superate possono lasciare risultati vecchi (ES-02)** e la
+  casella di ricerca può perdere il focus con la ricerca live (ES-08): sono
+  stati tentati fix, non verificati in Explorer.
+- **I toggle di inclusione** (file di sistema, ZIP, contenuto dei file - ES-07)
+  hanno un fix tentato (filtraggio locale dei file di sistema, alternativa
+  raggruppata per il contenuto) che richiede ancora verifica in Explorer.
 - La barra "Organizza" legacy può ricomparire in cartelle normali della stessa
-  finestra dopo una ricerca.
-- Il titolo della finestra/scheda resta `Everything Search` invece di
-  `<query> - Risultati ricerca in ...` (Explorer non chiama `GetDisplayNameOf`
-  sulla root).
+  finestra dopo una ricerca (ES-03, parcheggiata).
 - L'icona desktop `Everything Search` può ricomparire a intermittenza: sembra un
-  artefatto della cache delle icone, non una vera cartella namespace.
+  artefatto della cache delle icone, non una vera cartella namespace (ES-05,
+  parcheggiata).
 - Serve `SeparateProcess=1`; con finestre non separate la barra nativa non viene
   toccata. XAML Diagnostics può entrare in conflitto con altre mod o con
   aggiornamenti di Windows.
@@ -212,26 +233,30 @@ Questa è la parte importante: questo prototipo **non è pronto**.
   vengono quindi cercate globalmente.
 - Vista piatta e read-only: `BindToObject` non è implementato, quindi le cartelle
   nei risultati non navigano dentro la lista.
-- Ogni ricerca ri-enumera e perde la selezione; non c'è aggiornamento live mentre
-  si digita (serve Invio). Tetto di sicurezza ~393.000 risultati grezzi
-  (2048 × 192 batch).
+- Ogni ricerca ri-enumera e perde la selezione. Tetto di sicurezza ~393.000
+  risultati grezzi (2048 × 192 batch).
 - Il risultato dipende dall'indice di Everything: volumi non indicizzati e
   condivisioni di rete senza folder indexing/ETP non compaiono.
 - Nessun auto-update, nessuna firma digitale, nessun supporto.
 
+La perdita della cartella di origine nelle ricerche ripetute e il titolo statico
+della cartella risultati sono stati corretti nella PR #1 (vedi
+[docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md) → *Resolved*).
+
 ## Struttura
 
 ```
-shared/protocol.h        formato request (mod - NSE), flag e filtri
-shared/everything_ipc.h  definizioni minime del protocollo QUERY2
-nse/                     namespace extension e client IPC
-mod/                     mod Windhawk, sostituzione XAML della barra nativa
-mod/regenerate-winrt.ps1 genera le intestazioni C++/WinRT, non committate
-tests/                   probe NSE, IPC grezzo, test menu e vista dal vivo
-tools/open-results.ps1   trigger di test senza mod
-tools/diagnose.ps1       correla log della mod e request file per scheda
-docs/DEBUGGING.md        metodologia e lezioni sui test dei crash
-docs/KNOWN-ISSUES.md     registro strutturato dei problemi aperti
+setup.ps1                  controlli prerequisiti e installazioni per build da sorgente
+shared/protocol.h          formato request (mod - NSE), flag e filtri
+shared/everything_ipc.h    definizioni minime del protocollo QUERY2
+nse/                       namespace extension e client IPC
+mod/                       mod Windhawk, sostituzione XAML della barra nativa
+mod/regenerate-winrt.ps1   genera le intestazioni C++/WinRT, non committate
+tests/                     probe NSE, IPC grezzo, test menu e vista dal vivo
+tools/open-results.ps1     trigger di test senza mod
+tools/diagnose.ps1         correla log della mod e request file per scheda
+docs/DEBUGGING.md          metodologia e lezioni sui test dei crash
+docs/KNOWN-ISSUES.md       registro strutturato dei problemi aperti
 ```
 
 ## Contribuire / sicurezza

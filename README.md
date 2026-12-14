@@ -5,7 +5,8 @@
 ![Platform: Windows 11 x64](https://img.shields.io/badge/Windows-11%20x64-blue)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Instant Everything-powered search inside Explorer: the native search box is replaced in XAML and results appear as a real folder.
+Instant Everything-powered search inside Explorer: the native search box is
+replaced in XAML and results appear as a real folder.
 
 > [!WARNING]
 > **Successor:** the experiments in this repository led to
@@ -23,27 +24,43 @@ Instant Everything-powered search inside Explorer: the native search box is repl
 
 ![Everything Search Explorer demo](docs/assets/search-demo.gif)
 
-*Demo from This PC: virtual folders have no filesystem path, so the search is global. From a real folder, the default scope is that folder and its subfolders.*
+*Demo from This PC: virtual folders have no filesystem path, so the search is
+global. From a real folder, the default scope is that folder and its subfolders.*
 
 > [!CAUTION]
 > **⚠️ EXPERIMENTAL PROTOTYPE - NOT A FINISHED PRODUCT.**
 > This repository is a test lab kept for experiments, probes and comparison
-> with the successor above. The mod manipulates Explorer's XAML visual tree through
-> **XAML Diagnostics**, an unsupported API: a Windows update can break it at any
-> time. No warranty, no support, no auto-update. Use it at your own risk,
-> preferably on a test machine.
+> with the successor above. The mod manipulates Explorer's XAML visual tree
+> through **XAML Diagnostics**, an unsupported API: a Windows update can break
+> it at any time. No warranty, no support, no auto-update. Use it at your own
+> risk, preferably on a test machine.
 >
-> This project is **not affiliated with or supported by voidtools**. "Everything"
-> is a voidtools trademark; it is used here only as an external search engine.
->
-> [Italiano](README.it.md)
+> This project is **not affiliated with or supported by voidtools**.
+> "Everything" is a voidtools trademark; it is used here only as an external
+> search engine.
+
+[Italiano](README.it.md)
+
+## Contents
+
+- [At a glance](#at-a-glance)
+- [How it works](#how-it-works)
+- [Setup](#setup)
+- [Usage](#usage)
+- [Troubleshooting](#troubleshooting)
+- [Known limitations / open issues](#known-limitations--open-issues)
+- [Structure](#structure)
+
+## At a glance
 
 - Native Explorer UI, not a separate search window.
 - Everything speed and modifiers, including experimental per-folder scope.
 - Real files in the result list, with native context menus and drag & drop.
 - Independent search state for each tab.
+- A **Search options** menu for scope, type, date, size and content filters
+  (see [Usage](#usage)).
 
-## Components
+## How it works
 
 | Component | Runs in | Role |
 |---|---|---|
@@ -52,8 +69,8 @@ Instant Everything-powered search inside Explorer: the native search box is repl
 | Everything | separate user process | index and search engine (prerequisite) |
 
 The NSE **does not link or load `Everything64.dll`**: it speaks the documented
-IPC protocol (`QUERY2` over `WM_COPYDATA`) from a dedicated thread with timeouts,
-so a slow or missing Everything never blocks Explorer.
+IPC protocol (`QUERY2` over `WM_COPYDATA`) from a dedicated thread with
+timeouts, so a slow or missing Everything never blocks Explorer.
 
 ```mermaid
 flowchart LR
@@ -75,38 +92,41 @@ including its subfolders. It does not search the whole disk. Virtual folders
 such as "This PC" have no filesystem path, so the search is global there.
 
 The **Search options** menu can switch between **All subfolders** (recursive,
-`path:`) and **Current folder** (direct children only, `parent:`). The latter is
-still experimental. Everything 1.5 is required for the search functions used by
-these options.
+`path:`) and **Current folder** (direct children only, `parent:`). The latter
+is still experimental. Everything 1.5 is required for the search functions
+used by these options.
 
-The mod keeps separate state per tab: box text, caret and results of one tab are
-not adopted by another.
+The mod keeps separate state per tab: box text, caret and results of one tab
+are not adopted by another.
 
 ## Setup
 
 The scripts in this section install the prototype **from this repository**
 (local Windhawk mod + separately built NSE DLL), not the catalog mod linked
 at the top. Before running them, disable or uninstall the official
-Everything in File Explorer mod: both use the same shell-folder CLSID and
-request folder (see the warning above).
+Everything in File Explorer mod (see the warning above).
 
-Prepare the machine with the setup script from a PowerShell 7 prompt:
+### 1. Prepare the machine
+
+Run the setup script from a PowerShell 7 prompt:
 
 ```powershell
 .\setup.ps1
 ```
 
-It checks Windows 11 x64, PowerShell 7, Visual Studio Build Tools 2022 with the
-C++ workload, CMake, Windhawk, Everything 1.5+ running non-elevated and the
-`SeparateProcess` setting. When something is missing or outdated it asks once
-and installs what it can with winget: Build Tools, Windhawk, Everything and
-CMake only if Visual Studio does not already provide one. The .NET 8 SDK and the
-NuGet WinMD files are required only when the C++/WinRT projection has to be
-regenerated; the script handles that bootstrap automatically and sets
+It checks Windows 11 x64, PowerShell 7, Visual Studio Build Tools 2022 or
+newer with the C++ workload, CMake, Windhawk, Everything 1.5+ running
+non-elevated and the `SeparateProcess` setting. When something is missing or
+outdated it asks once and installs what it can with winget: Build Tools,
+Windhawk, Everything and CMake only if Visual Studio does not already provide
+one. Any supported Visual Studio version already installed is accepted as-is:
+the NSE build picks the CMake generator matching it. The .NET 8 SDK
+and the NuGet WinMD files are required only when the C++/WinRT projection has
+to be regenerated; the script handles that bootstrap automatically and sets
 `SeparateProcess=1` for Explorer. It does not build or install the project.
 
-Use `.\setup.ps1 -CheckOnly` for a read-only report: it exits with `0` when all
-requirements are met and `1` otherwise. The script waits for Enter before
+Use `.\setup.ps1 -CheckOnly` for a read-only report: it exits with `0` when
+all requirements are met and `1` otherwise. The script waits for Enter before
 closing; `-NoPause` disables that for automated runs.
 
 Some steps remain manual:
@@ -117,7 +137,7 @@ Some steps remain manual:
 - install the Windows SDK manually if it is missing (it normally arrives with
   the Build Tools).
 
-Build and install:
+### 2. Build and install
 
 ```powershell
 .\build-nse.ps1                 # NSE -> dist\bin\EverythingSearchNse.dll
@@ -133,10 +153,11 @@ If a rebuild keeps the same version, the script falls back to a sibling folder
 `mod\build-mod.ps1` generates the C++/WinRT headers on first run. To remove
 everything: `.\uninstall-mod.ps1` and `.\uninstall-nse.ps1`.
 
-Quick check: `.\tools\open-results.ps1 -Query "*.ps1" -Global` opens the results
-folder without the mod.
+Quick check: `.\tools\open-results.ps1 -Query "*.ps1" -Global` opens the
+results folder without the mod.
 
-For architecture details see [docs/DIRECT-XAML-REPLACEMENT.md](docs/DIRECT-XAML-REPLACEMENT.md);
+For architecture details see
+[docs/DIRECT-XAML-REPLACEMENT.md](docs/DIRECT-XAML-REPLACEMENT.md);
 [docs/DESIGN.md](docs/DESIGN.md) is partly historical.
 
 ## Usage
@@ -150,8 +171,8 @@ For architecture details see [docs/DIRECT-XAML-REPLACEMENT.md](docs/DIRECT-XAML-
 
 ### Search options
 
-Every entry writes Everything modifiers to the request file and applies them to
-the next query; they do not appear in the text box.
+Every entry writes Everything modifiers to the request file and applies them
+to the next query; they do not appear in the text box.
 
 | Entry | Effect |
 |---|---|
@@ -169,16 +190,16 @@ stays disabled in virtual folders such as "This PC".
 
 ## Troubleshooting
 
-**The search box is not replaced.** Confirm `SeparateProcess=1`, restart Explorer,
-and check that another mod is not using XAML Diagnostics.
+**The search box is not replaced.** Confirm `SeparateProcess=1`, restart
+Explorer, and check that another mod is not using XAML Diagnostics.
 
-**Need help?** Run `.\tools\diagnose.ps1`, redact private paths, and attach the
-output to an issue. Known problems are listed in
+**Need help?** Run `.\tools\diagnose.ps1`, redact private paths, and attach
+the output to an issue. Known problems are listed in
 [docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md). For problems with the catalog
 mod instead, report them upstream (Windhawk / windhawk-mods), not here.
 
-**The results folder is empty.** Check that Everything is running non-elevated,
-then rebuild and reinstall the NSE:
+**The results folder is empty.** Check that Everything is running
+non-elevated, then rebuild and reinstall the NSE:
 
 ```powershell
 .\build-nse.ps1
@@ -187,47 +208,50 @@ then rebuild and reinstall the NSE:
 
 ## Known limitations / open issues
 
-This is the important part: this prototype **is not ready**.
+This is the important part: this prototype **is not ready**. The structured
+ledger with evidence and next steps is
+[docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md); the summary below tracks it.
 
-- **`Current folder` is not yet reliable**: if the second search starts inside
-  the results view, the origin folder can be lost and the modifier becomes
-  `parent:""` (no results). See the comment in the code in `ApplySearchOptions`
-  / the `KeyDown` handler.
-- After a second search with many results, the new list may appear only after
-  the full re-enumeration finishes.
+- **Superseded live searches can leave stale results (ES-02)** and the search
+  box can lose focus on live search (ES-08): fixes have been attempted but
+  are not verified in Explorer.
+- **Inclusion toggles** (system files, ZIP, file contents - ES-07) have a fix
+  attempted (local system-file filtering, grouped content alternative) that
+  still needs verification in Explorer.
 - The legacy "Organize" bar can reappear in normal folders of the same window
-  after a search.
-- The window/tab title stays `Everything Search` instead of
-  `<query> - Search Results in ...` (Explorer does not call `GetDisplayNameOf`
-  on the root).
+  after a search (ES-03, parked).
 - The desktop `Everything Search` icon can reappear intermittently: it looks
-  like an icon-cache artifact, not a real namespace folder.
+  like an icon-cache artifact, not a real namespace folder (ES-05, parked).
 - `SeparateProcess=1` is required; without separate windows the native bar is
   not touched. XAML Diagnostics can conflict with other mods or Windows updates.
 - x64 / Windows 11 only. Virtual folders have no filesystem path and are
   therefore searched globally.
 - Flat, read-only view: `BindToObject` is not implemented, so folders in the
   results do not navigate into the flat list.
-- Every search re-enumerates and loses the selection; there is no live update
-  while typing (press Enter). Safety ceiling of ~393,000 raw results
-  (2048 × 192 batches).
+- Every search re-enumerates and loses the selection. Safety ceiling of
+  ~393,000 raw results (2048 × 192 batches).
 - Results depend on Everything's index: non-indexed volumes and network shares
   without folder indexing/ETP do not appear.
 - No auto-update, no code signing, no support.
 
+Folder-origin loss on repeated searches and the static results-folder title
+were fixed in PR #1 (see [docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md) →
+*Resolved*).
+
 ## Structure
 
 ```
-shared/protocol.h        request format (mod - NSE), flags and filters
-shared/everything_ipc.h  minimal QUERY2 protocol definitions
-nse/                     namespace extension + IPC client
-mod/                     Windhawk mod: XAML replacement of the native bar
-mod/regenerate-winrt.ps1 generates the C++/WinRT headers (not committed)
-tests/                   NSE probes, raw IPC, live menu/view tests
-tools/open-results.ps1   test trigger without the mod
-tools/diagnose.ps1       correlates the mod log with per-tab request files
-docs/DEBUGGING.md        crash-test methodology and lessons learned
-docs/KNOWN-ISSUES.md     structured ledger of open problems
+setup.ps1                  prerequisite checks and installs for a source build
+shared/protocol.h          request format (mod - NSE), flags and filters
+shared/everything_ipc.h    minimal QUERY2 protocol definitions
+nse/                       namespace extension + IPC client
+mod/                       Windhawk mod: XAML replacement of the native bar
+mod/regenerate-winrt.ps1   generates the C++/WinRT headers (not committed)
+tests/                     NSE probes, raw IPC, live menu/view tests
+tools/open-results.ps1     test trigger without the mod
+tools/diagnose.ps1         correlates the mod log with per-tab request files
+docs/DEBUGGING.md          crash-test methodology and lessons learned
+docs/KNOWN-ISSUES.md       structured ledger of open problems
 ```
 
 ## Contributing / security
