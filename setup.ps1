@@ -210,8 +210,19 @@ function Get-WinmdState {
     }
 }
 
+function Get-EverythingProcess {
+    # The service instance runs in session 0 as SYSTEM: its Path is empty and
+    # OpenProcess on it is denied, so elevation checks against it always fail.
+    # Prefer the interactive instance in the current session.
+    $currentSession = (Get-Process -Id $PID).SessionId
+    $processes = @(Get-Process -Name Everything -ErrorAction SilentlyContinue)
+    $inSession = @($processes | Where-Object { $_.SessionId -eq $currentSession } | Select-Object -First 1)[0]
+    if ($inSession) { return $inSession }
+    return @($processes | Where-Object { $_.Path } | Select-Object -First 1)[0]
+}
+
 function Get-EverythingPath {
-    $process = Get-Process -Name Everything -ErrorAction SilentlyContinue | Select-Object -First 1
+    $process = Get-EverythingProcess
     if ($process -and $process.Path -and (Test-Path -LiteralPath $process.Path)) { return $process.Path }
     $candidates = @(
         'C:\Program Files\Everything\Everything.exe',
@@ -413,7 +424,7 @@ function Invoke-Checks {
         Manual = 'Install Everything 1.5 or newer.'
     }
 
-    $everythingProcess = Get-Process -Name Everything -ErrorAction SilentlyContinue | Select-Object -First 1
+    $everythingProcess = Get-EverythingProcess
     $checks += [pscustomobject]@{
         Name = 'Everything running'
         Current = if ($everythingProcess) { "running (pid $($everythingProcess.Id))" } else { 'not running' }
@@ -425,6 +436,7 @@ function Invoke-Checks {
 
     $elevation = $null
     $elevationWarning = $null
+    $elevationManual = $null
     if ($everythingProcess) {
         $elevation = Test-ProcessElevated -ProcessId $everythingProcess.Id
         if ($elevation -eq $true) {
@@ -435,7 +447,7 @@ function Invoke-Checks {
     }
     $checks += [pscustomobject]@{
         Name = 'Everything non-elevated'
-        Current = if (-not $everythingProcess) { 'not applicable (not running)' } else { "elevated=$elevation" }
+        Current = if (-not $everythingProcess) { 'not applicable (not running)' } elseif ($null -eq $elevation) { 'unknown' } else { "elevated=$elevation" }
         Minimum = 'normal user'
         OK = (-not $everythingProcess -or $elevation -eq $false -or [bool]$elevationWarning)
         Warning = $elevationWarning
@@ -458,7 +470,10 @@ function Invoke-Checks {
     $needsWinget = @($checks | Where-Object { -not $_.OK -and $_.Fix -and $_.Fix.Kind -eq 'winget' }).Count -gt 0
     if (-not $needsWinget) {
         $wingetCheck = $checks | Where-Object { $_.Name -eq 'winget' }
-        if ($wingetCheck) { $wingetCheck.OK = $true }
+        if ($wingetCheck) {
+            $wingetCheck.Current = 'not required (no winget install pending)'
+            $wingetCheck.OK = $true
+        }
     }
 
     return $checks
