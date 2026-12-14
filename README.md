@@ -7,6 +7,7 @@
 
 Instant Everything-powered search inside Explorer: the native search box is replaced in XAML and results appear as a real folder.
 
+> [!WARNING]
 > **Successor:** the experiments in this repository led to
 > [Everything in File Explorer](https://windhawk.net/mods/everything-in-explorer)
 > by gilnett, published in the Windhawk mods catalog
